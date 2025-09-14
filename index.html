@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=MedievalSharp&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap');
+
+body {
+  font-family: 'MedievalSharp', cursive;
+  background: url('harrypotter.jpg') no-repeat center center fixed;
+  background-size: cover;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  color: #3b2f1c;
+}
+
+/* Header animation */
+.card {
+  background: rgba(255, 248, 220, 0.9);
+  border: 4px solid #6b0000;
+  border-radius: 15px;
+  padding: 25px;
+  max-width: 500px;
+  margin: 50px auto;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  position: relative;
+  z-index: 2;
+}
+
+.card h1 {
+  font-size: 3rem;
+  color: #6b0000;
+  text-shadow: 0 0 10px gold, 0 0 20px goldenrod;
+  margin: 0;
+  animation: headerFloat 3s ease-in-out infinite alternate, headerGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes headerFloat {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.05); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes headerGlow {
+  0% { text-shadow: 0 0 10px gold, 0 0 20px goldenrod; }
+  50% { text-shadow: 0 0 15px gold, 0 0 30px goldenrod; }
+  100% { text-shadow: 0 0 10px gold, 0 0 20px goldenrod; }
+}
+
+.teaser {
+  font-size: 1.5rem; 
+  color: #6b0000;
+  text-shadow: 0 0 8px gold, 0 0 15px orange;
+  margin-top: 15px;
+}
+
+.teaser span {
+  border-right: 2px solid gold;
+  animation: blink 0.8s steps(2) infinite;
+}
+
+@keyframes blink {
+  0%,100% { border-color: transparent; }
+  50% { border-color: gold; }
+}
+
+#envelopes {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.envelope {
+  position: absolute;
+  width: 50px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease;
+}
+
+.envelope:hover {
+  filter: drop-shadow(0 0 15px gold);
+  transform: scale(1.1) rotate(10deg);
+}
+
+.half-letter {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.1);
+  width: 60%;
+  max-width: 600px;
+  height: 75%;
+  background: url('old-paperl.jpg') no-repeat center top;
+  background-size: cover;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+  overflow-y: auto;
+  transition: transform 5s ease-out;
+}
+
+.half-letter.pop {
+  transform: translate(-50%, -50%) scale(1.05);
+}
+
+.half-letter p {
+  font-family: 'Dancing Script', cursive; 
+  font-size: 1.2rem;
+  color: #3b2f1c;
+  text-align: center;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.half-letter .wax-seal {
+  font-size: 2rem;
+  margin-top: 10px;
+  animation: spin 2s infinite linear;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.half-letter button {
+  margin-top: 30px; 
+  padding: 12px 24px;
+  font-size: 1rem;
+  cursor: pointer;
+  background: #6b0000;
+  color: white;
+  border: none;
+  border-radius: 10px;
+}
+
+/* Sparkles and trail */
+.sparkle, .trail, .confetti {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sparkle, .trail {
+  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(255,255,200,0.8) 60%, rgba(255,255,200,0) 100%);
+  opacity: 0.8;
+  animation: sparkleTwinkle linear infinite;
+}
+
+@keyframes sparkleTwinkle {
+  0% { transform: scale(0.5); opacity:0.5; }
+  50% { transform: scale(1.2); opacity:1; }
+  100% { transform: scale(0.5); opacity:0; }
+}
+
+/* Envelope fall + flap */
+@keyframes fallFlap {
+  0% { top: -60px; transform: rotate(0deg); }
+  25% { transform: rotate(10deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+  100% { top: 100vh; transform: rotate(0deg); }
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>🪄Happy Birthday, Benetton!⚡</h1>
+  <p class="teaser"><span id="teaser-text"></span></p>
+</div>
+
+<div id="envelopes"></div>
+
+<audio id="bgMusic" loop>
+  <source src="hogwarts-theme.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Teaser typing
+const teaser = document.getElementById('teaser-text');
+const teaserMessage = "✨Reveal what these envelopes hold..✨";
+let tIndex = 0;
+function typeTeaser() {
+  if(tIndex < teaserMessage.length){
+    teaser.textContent += teaserMessage[tIndex];
+    tIndex++;
+    setTimeout(typeTeaser, 100);
+  }
+}
+typeTeaser();
+
+// Sparkles
+function createSparkle() {
+  const sparkle = document.createElement('div');
+  sparkle.className = 'sparkle';
+  const size = Math.random() * 3 + 2;
+  sparkle.style.width = size + 'px';
+  sparkle.style.height = size + 'px';
+  sparkle.style.left = Math.random()*window.innerWidth+'px';
+  sparkle.style.top = Math.random()*window.innerHeight+'px';
+  sparkle.style.animationDuration = (1 + Math.random()*2) + 's';
+  document.body.appendChild(sparkle);
+  setTimeout(()=>{ sparkle.remove(); }, 4000);
+}
+setInterval(createSparkle, 200);
+
+// Envelopes
+const envelopesContainer = document.getElementById('envelopes');
+function createEnvelope() {
+  const envelope = document.createElement('img');
+  envelope.src = 'envelope.png';
+  envelope.className = 'envelope';
+  const size = 50 + Math.random() * 40;
+  envelope.style.width = size + 'px';
+  envelope.style.left = Math.random() * window.innerWidth + 'px';
+  envelope.style.top = '-80px';
+  const duration = 5 + Math.random() * 5;
+  envelope.style.animation = `fallFlap ${duration}s linear infinite`;
+
+  // Trail sparkles
+  const trailInterval = setInterval(() => {
+    const trail = document.createElement('div');
+    trail.className = 'trail';
+    trail.style.left = parseFloat(envelope.style.left) + Math.random()*20 + 'px';
+    trail.style.top = envelope.offsetTop + 30 + 'px';
+    const trailSize = Math.random() * 4 + 2;
+    trail.style.width = trail.style.height = trailSize + 'px';
+    document.body.appendChild(trail);
+    setTimeout(()=>trail.remove(), 800);
+  }, 100);
+
+  envelope.addEventListener('click', () => {
+    clearInterval(trailInterval);
+    document.querySelectorAll('.card, #envelopes').forEach(el=>el.style.display='none');
+    const music=document.getElementById('bgMusic');
+    music.currentTime=0; music.play();
+
+    const letter = document.createElement('div');
+    letter.className='half-letter';
+    const para = document.createElement('p');
+    para.innerHTML = `🎩 You have been sorted into <span style="color:gold;">Gryffindor</span>! 🎩<br><br>
+“<span style="color:gold;">Accio Birthday Magic!</span>” ✨<br><br>
+Happy Birthday, Borgy! 🪄 I just want to say thank you for everything — for helping me out in ways big and small, and for never forgetting to make me feel special with your gifts in every occasion. Even if we don’t get to spend lot of time, I am really grateful for the moments we did share — especially when we got to travel with Tita Jem. I still remember the laughs, the jokes, and all our silly moments (lalo yung nagtae ka sa Siquijor ⚡). I appreciate you.<br><br>
+I hope this year brings not only you, but also your family, lots of joy, good health, and blessings. May all the things you’ve been working for and dreaming of start falling into place.<br><br>
+Wishing you a fun, memorable, and happy birthday! 🎂✨<br>
+P.S pag-uwi na yung gift mo`;
+    letter.appendChild(para);
+
+    const seal = document.createElement('div');
+    seal.className='wax-seal';
+    seal.textContent='🦉';
+    letter.appendChild(seal);
+
+    const closeBtn=document.createElement('button');
+    closeBtn.textContent='Close Letter';
+    closeBtn.addEventListener('click',()=>{
+      letter.remove();
+      music.pause();
+      document.querySelectorAll('.card, #envelopes').forEach(el=>el.style.display='block');
+    });
+    letter.appendChild(closeBtn);
+
+    document.body.appendChild(letter);
+
+    setTimeout(()=>letter.style.transform='translate(-50%,-50%) scale(1)',10);
+
+    setTimeout(()=>{
+      letter.classList.add('pop');
+      setTimeout(()=>letter.classList.remove('pop'),300);
+
+      // Elegant golden confetti
+      for(let i=0;i<60;i++){
+        const conf=document.createElement('div');
+        conf.className='confetti';
+        conf.style.width=conf.style.height=(Math.random()*6+3)+'px';
+        conf.style.background='gold';
+        conf.style.left=Math.random()*window.innerWidth+'px';
+        conf.style.top=Math.random()*window.innerHeight+'px';
+        conf.style.opacity=0.8;
+        document.body.appendChild(conf);
+        const fallTime=Math.random()*3+2;
+        conf.animate([{transform:'translateY(0px)',opacity:1},{transform:`translateY(${window.innerHeight+50}px)`,opacity:0}],{duration:fallTime*1000,easing:'ease-out'});
+        setTimeout(()=>conf.remove(),fallTime*1000);
+      }
+
+      // Sparkle burst
+      for(let i=0;i<40;i++){
+        const spark=document.createElement('div');
+        spark.className='sparkle';
+        const size=Math.random()*5+3;
+        spark.style.width=spark.style.height=size+'px';
+        spark.style.left=Math.random()*window.innerWidth+'px';
+        spark.style.top=Math.random()*window.innerHeight+'px';
+        document.body.appendChild(spark);
+        setTimeout(()=>spark.remove(),2000);
+      }
+
+    },5000);
+
+  });
+
+  envelope.addEventListener('animationiteration',()=>{
+    envelope.style.left=Math.random()*window.innerWidth+'px';
+    envelope.style.top='-80px';
+  });
+
+  envelopesContainer.appendChild(envelope);
+}
+
+// Create 10 envelopes continuously
+for(let i=0;i<10;i++) setTimeout(createEnvelope,i*500);
+
+</script>
+</body>
+</html>
